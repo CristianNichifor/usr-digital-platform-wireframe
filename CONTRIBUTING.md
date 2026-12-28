@@ -109,3 +109,18 @@ PR checks work on forks without secrets. Required branch checks are configured
 separately by maintainers. [Pages](.github/workflows/pages.yml) reuses the same
 checks before its separate deployment job. Passing CI is not permission for an
 agent to merge or deploy.
+
+## Staging candidates
+
+On pushes to `dev` or manual runs on that branch, the release candidate
+workflow verifies the build and runs the browser tests. It uploads
+`candidate-<commit>-<run_id>-<run_attempt>` for 14 days with read-only
+repository access. It does not publish or deploy.
+
+The archive serves the checked static demo from the root of `dist/`.
+Run `node --test scripts/candidate.test.mjs` to check the packaging rules
+locally with GNU tar, GNU find and jq. Before staging, compare the repository,
+dev SHA and run identifiers in `candidate.json` against the independent
+Actions run and verify the SHA-256 of `candidate.tar.gz`. The staging label
+identifies the intended gate. A reviewer still needs to verify that build
+in staging before promotion.
